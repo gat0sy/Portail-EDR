@@ -1,24 +1,66 @@
-# Base PostgreSQL pour le developpement local.
-# Le conteneur de l'application sera ajoute dans la tranche 9.
-# Les identifiants viennent du fichier .env (voir .env.example).
+# Portail EDR : l'application et sa base PostgreSQL 18.
+# Configuration : fichier .env a cote de ce fichier (copier .env.example).
+#
+#   docker compose up -d --build     application et base (http://localhost:8080)
+#   docker compose up -d postgres    base seule, pour lancer l'application avec ./mvnw spring-boot:run
+#
+# Le profil Spring "dev" (comptes de demonstration, codes SMS dans le journal) n'est JAMAIS active ici :
+# SPRING_PROFILES_ACTIVE n'est pas transmis au conteneur, et le fichier .env n'est pas copie dans l'image.
 services:
   postgres:
     image: postgres:18
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${DATABASE_USERNAME}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
     ports:
+      # seulement sur la machine elle-meme, pour le developpement local
       - "127.0.0.1:5432:5432"
     volumes:
       # PostgreSQL 18 range ses donnees dans /var/lib/postgresql/18/docker,
       # le volume est donc monte sur /var/lib/postgresql.
       - postgres-data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      # -h localhost : test par TCP. Au premier demarrage, le serveur temporaire d'initialisation
+      # n'ecoute que sur le socket local : sans -h, la base serait declaree prete trop tot.
+      test: ["CMD-SHELL", "pg_isready -h localhost -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
-      retries: 10
+      retries: 20
+
+  application:
+    build: .
+    image: portail-edr:local
+    restart: unless-stopped
+    depends_on:
+      # l'application ne demarre qu'une fois la base prete (healthcheck ci-dessus)
+      postgres:
+        condition: service_healthy
+    environment:
+      # dans le reseau de Compose, la base s'appelle "postgres" (et non localhost comme dans .env)
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      DATABASE_USERNAME: ${DATABASE_USERNAME}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      # pieces deposees et resultats : volume ci-dessous, hors de l'image
+      UPLOAD_DIR: /var/lib/portail-edr/fichiers
+      PORTAIL_ADMIN_EMAIL: ${PORTAIL_ADMIN_EMAIL:-}
+      PORTAIL_ADMIN_MOT_DE_PASSE: ${PORTAIL_ADMIN_MOT_DE_PASSE:-}
+      PORTAIL_DEMO_AFFICHER_CODE_SMS: ${PORTAIL_DEMO_AFFICHER_CODE_SMS:-false}
+    ports:
+      - "${PORTAIL_PORT:-8080}:8080"
+    volumes:
+      - fichiers:/var/lib/portail-edr/fichiers
+    healthcheck:
+      # l'image JRE n'a ni curl ni wget : requete HTTP faite par bash (/dev/tcp), sans paquet ajoute.
+      # Sain quand /actuator/health repond {"status":"UP"} (la base est joignable).
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8080 && printf 'GET /actuator/health HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 && grep -q '\"status\":\"UP\"' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      # demarrage lent sur un petit serveur (migrations Flyway, disque lent)
+      start_period: 180s
 
 volumes:
   postgres-data:
+  fichiers:

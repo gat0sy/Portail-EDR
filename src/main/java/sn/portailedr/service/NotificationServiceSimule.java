@@ -65,6 +65,12 @@ public class NotificationServiceSimule implements NotificationService {
         enregistrer(TypeNotification.PAIEMENT, demande, "paiement confirmé");
     }
 
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void notifierExpiration(Demande demande) {
+        enregistrer(TypeNotification.EXPIRATION, demande, "délai de paiement dépassé, demande expirée");
+    }
+
     /** SMS pour un particulier, courriel pour un notaire (canal du cahier des charges). */
     private void enregistrer(TypeNotification type, Demande demande, String objet) {
         notifications.save(new Notification(type, horloge.instant(), demande));

@@ -35,7 +35,10 @@ public class VerificationSms implements Serializable {
         return telephone;
     }
 
-    /** Le code envoye. Garde cote serveur, jamais affiche ; lu par les tests a la place du SMS. */
+    /**
+     * Le code envoye. Garde cote serveur ; lu par les tests a la place du SMS. Affiche seulement en
+     * mode demonstration (CodeDemonstration), desactive par defaut.
+     */
     public String getCode() {
         return code;
     }

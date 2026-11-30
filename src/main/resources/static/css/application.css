@@ -126,3 +126,9 @@
 .detail .stack form {
     margin: 0;
 }
+
+/* Mode demonstration : code SMS simule dans l'encadre .notice.demo de base.css (fragments.html) */
+.notice.demo .code-demo {
+    font-size: 15px;
+    letter-spacing: .15em;
+}

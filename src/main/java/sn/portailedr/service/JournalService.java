@@ -1,6 +1,6 @@
 package sn.portailedr.service;
 
-import java.time.Instant;
+import java.time.Clock;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -22,9 +22,11 @@ public class JournalService {
             DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.FRENCH).withZone(ZoneId.of("Africa/Dakar"));
 
     private final JournalRepository journal;
+    private final Clock horloge;
 
-    public JournalService(JournalRepository journal) {
+    public JournalService(JournalRepository journal, Clock horloge) {
         this.journal = journal;
+        this.horloge = horloge;
     }
 
     /**
@@ -34,7 +36,7 @@ public class JournalService {
      */
     @Transactional(propagation = Propagation.MANDATORY)
     public void journaliser(String action, Utilisateur acteur, Demande demande) {
-        journal.save(new Journal(action, Instant.now(), acteur, demande));
+        journal.save(new Journal(action, horloge.instant(), acteur, demande));
     }
 
     @Transactional(readOnly = true)

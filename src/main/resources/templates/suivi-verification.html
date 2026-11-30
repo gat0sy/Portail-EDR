@@ -23,6 +23,7 @@
 
         <section>
             <th:block th:replace="~{fragments :: messages}"></th:block>
+            <div th:replace="~{fragments :: code-demonstration(${codeDemonstration})}"></div>
 
             <form class="card" th:action="@{/suivi/verification}" method="post">
                 <div class="icon-circle blue" style="margin-bottom:18px"><svg class="ic lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>

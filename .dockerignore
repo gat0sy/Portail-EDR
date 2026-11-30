@@ -1,0 +1,15 @@
+# Seuls pom.xml, mvnw, .mvn et src sont utiles a la construction de l'image.
+.git
+.github
+.env
+target
+donnees
+docs
+prototype
+CLAUDE.md
+*.md
+.idea
+.vscode
+.settings
+.classpath
+.project

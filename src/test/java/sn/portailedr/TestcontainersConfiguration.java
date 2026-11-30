@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Map;
 
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -26,6 +27,8 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  *
  * Delai d'attente du demarrage : 105 s au lieu des 60 s par defaut (x 1,75), pour
  * les postes de developpement au disque lent ou PostgreSQL met plus d'une minute a s'initialiser.
+ * Pour la meme raison, les donnees de la base jetable sont en memoire (tmpfs) : l'initialisation
+ * et les ecritures des tests ne touchent pas le disque. Elles disparaissent avec le conteneur.
  *
  * Les pieces deposees pendant les tests vont dans un dossier temporaire du systeme,
  * jamais dans le depot Git (propriete portail.fichiers.dossier).
@@ -34,6 +37,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 public class TestcontainersConfiguration {
 
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18")
+            .withTmpFs(Map.of("/var/lib/postgresql", "rw"))
             .withStartupTimeout(Duration.ofSeconds(105));
 
     private static final Path DOSSIER_FICHIERS = dossierTemporaire();

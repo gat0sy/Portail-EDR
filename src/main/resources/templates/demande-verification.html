@@ -37,6 +37,7 @@
 
                 <div class="stack">
                     <th:block th:replace="~{fragments :: messages}"></th:block>
+                    <div th:replace="~{fragments :: code-demonstration(${codeDemonstration})}"></div>
 
                     <form class="card" th:action="@{/demandes/nouvelle/verification}" method="post">
                         <h2>Vérification de votre numéro</h2>

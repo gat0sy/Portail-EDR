@@ -28,6 +28,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import sn.portailedr.domaine.ModePaiement;
 import sn.portailedr.service.AccesSuivi;
+import sn.portailedr.service.CodeDemonstration;
 import sn.portailedr.service.FichierResultat;
 import sn.portailedr.service.RegleMetierException;
 import sn.portailedr.service.SmsProprietes;
@@ -55,10 +56,12 @@ public class SuiviController {
 
     private final SuiviService service;
     private final SmsProprietes sms;
+    private final CodeDemonstration codeDemonstration;
 
-    public SuiviController(SuiviService service, SmsProprietes sms) {
+    public SuiviController(SuiviService service, SmsProprietes sms, CodeDemonstration codeDemonstration) {
         this.service = service;
         this.sms = sms;
+        this.codeDemonstration = codeDemonstration;
     }
 
     // ---------------------------------------------------------------- code de suivi
@@ -96,6 +99,8 @@ public class SuiviController {
         }
         model.addAttribute("reference", reference);
         model.addAttribute("longueurCode", sms.longueurCode());
+        // vide hors mode demonstration : l'encadre n'est alors pas affiche
+        model.addAttribute("codeDemonstration", codeDemonstration.duSuivi(reference).orElse(null));
         return "suivi-verification";
     }
 

@@ -72,6 +72,18 @@
         </div>
     </th:block>
 
+    <!--
+        Mode demonstration (portail.demo.afficher-code-sms=true) : le code SMS simule, dans un encadre
+        sans ambiguite. Hors de ce mode, le controleur ne fournit pas de code et rien n'est affiche.
+    -->
+    <div class="notice demo" style="margin-bottom:23px" th:fragment="code-demonstration(code)" th:if="${code}" role="note">
+        <div class="info-icon">i</div>
+        <div>
+            <strong>Mode démonstration : code simulé</strong>
+            <p>Code à saisir : <b class="code-demo" th:text="${code}">123456</b>. Ce portail de démonstration affiche le code ici, aucun SMS réel n'est envoyé.</p>
+        </div>
+    </div>
+
     <footer class="site-footer" th:fragment="pied">
         Portail EDR · État des droits réels
     </footer>

@@ -6,7 +6,7 @@ import sn.portailedr.domaine.Demande;
  * Envoi des messages au demandeur (SMS pour un particulier, courriel pour un notaire).
  * Systeme externe : l'application n'en connait que cette interface. La seule implementation
  * est simulee (NotificationServiceSimule) ; un vrai fournisseur la remplacerait sans toucher
- * au code metier. Le message d'expiration arrive avec la tranche 8.
+ * au code metier.
  */
 public interface NotificationService {
 
@@ -28,4 +28,7 @@ public interface NotificationService {
 
     /** Confirmation du paiement : ligne NOTIFICATION de la demande. */
     void notifierPaiement(Demande demande);
+
+    /** Delai de paiement depasse, demande expiree (traitement planifie) : ligne NOTIFICATION de la demande. */
+    void notifierExpiration(Demande demande);
 }

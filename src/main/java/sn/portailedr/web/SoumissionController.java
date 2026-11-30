@@ -18,6 +18,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
+import sn.portailedr.service.CodeDemonstration;
 import sn.portailedr.service.DemandeEnAttente;
 import sn.portailedr.service.DemandeFormulaire;
 import sn.portailedr.service.DemandeInvalideException;
@@ -45,10 +46,12 @@ public class SoumissionController {
 
     private final SoumissionService service;
     private final SmsProprietes sms;
+    private final CodeDemonstration codeDemonstration;
 
-    public SoumissionController(SoumissionService service, SmsProprietes sms) {
+    public SoumissionController(SoumissionService service, SmsProprietes sms, CodeDemonstration codeDemonstration) {
         this.service = service;
         this.sms = sms;
+        this.codeDemonstration = codeDemonstration;
     }
 
     // ---------------------------------------------------------------- formulaire
@@ -101,6 +104,8 @@ public class SoumissionController {
         }
         model.addAttribute("demande", enCours.demande());
         model.addAttribute("longueurCode", sms.longueurCode());
+        // vide hors mode demonstration : l'encadre n'est alors pas affiche
+        model.addAttribute("codeDemonstration", codeDemonstration.duDepot(enCours.verification()).orElse(null));
         return "demande-verification";
     }
 
