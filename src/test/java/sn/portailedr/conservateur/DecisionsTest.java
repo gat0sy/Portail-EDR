@@ -133,6 +133,16 @@ class DecisionsTest extends ConservateurTestBase {
 
     // ---------------------------------------------------------------- publication
 
+    /** Meme zone de fichier que le depot : le script affiche le fichier choisi, le champ reste un vrai champ fichier. */
+    @Test
+    void laZoneDuResultatAfficheLeFichierChoisi() {
+        Demande demande = donnees.particulier(StatutDemande.EN_COURS);
+
+        assertThat(mvc.get().uri("/conservateur/demandes/" + demande.getReference()).with(user(conservateur)))
+                .hasStatusOk().bodyText()
+                .contains("type=\"file\" name=\"fichier\"", "data-fichier", "drop-choisi", "/js/formulaires.js");
+    }
+
     @Test
     void publierLeResultat() throws Exception {
         Demande demande = donnees.particulier(StatutDemande.EN_COURS);

@@ -180,9 +180,11 @@
                     <div class="card">
                         <h2>Déroulement</h2>
                         <ol class="flow">
-                            <li><div><strong>Soumission</strong><span>Formulaire, pièces et vérification du numéro</span></div></li>
+                            <li sec:authorize="isAnonymous()"><div><strong>Soumission</strong><span>Formulaire, pièces et vérification du numéro</span></div></li>
+                            <li sec:authorize="hasRole('NOTAIRE')"><div><strong>Soumission</strong><span>Formulaire et pièces, depuis votre compte</span></div></li>
                             <li><div><strong>Vérification du dossier</strong><span>Par le conservateur du bureau compétent</span></div></li>
-                            <li><div><strong>Mise à disposition</strong><span>Vous êtes notifié par SMS</span></div></li>
+                            <li sec:authorize="isAnonymous()"><div><strong>Mise à disposition</strong><span>Vous êtes notifié par SMS</span></div></li>
+                            <li sec:authorize="hasRole('NOTAIRE')"><div><strong>Mise à disposition</strong><span>Vous êtes notifié par courriel</span></div></li>
                             <li><div><strong>Paiement et téléchargement</strong><span>Le résultat est téléchargeable après paiement</span></div></li>
                         </ol>
                     </div>

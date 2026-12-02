@@ -46,7 +46,8 @@
                             <dd th:text="${profil.bureau}">Bureau de Dakar-Plateau</dd>
                         </div>
                     </dl>
-                    <p class="hint" style="margin-top:20px">Ces informations sont gérées par l'administrateur de la plateforme. Adressez-vous à lui pour toute modification.</p>
+                    <p class="hint" style="margin-top:20px" sec:authorize="!hasRole('ADMINISTRATEUR')">Ces informations sont gérées par l'administrateur de la plateforme. Adressez-vous à lui pour toute modification.</p>
+                    <p class="hint" style="margin-top:20px" sec:authorize="hasRole('ADMINISTRATEUR')">Vous gérez les comptes : modifiez ces informations depuis la page <a th:href="@{/admin/profils}">Profils</a>.</p>
                 </section>
 
                 <!-- Les 5 plus recentes, chacune menant a sa page de suivi. -->

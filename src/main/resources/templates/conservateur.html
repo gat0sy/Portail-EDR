@@ -129,9 +129,10 @@
 
                         <div class="field">
                             <span class="label">Document du résultat</span>
-                            <label class="drop">
+                            <label class="drop" data-fichier>
                                 <input type="file" name="fichier" accept=".pdf" required>
-                                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 8 5-5 5 5"/><path d="M4 21h16"/></svg><br>Déposez le résultat signé ou <b>parcourez votre poste</b><br>PDF uniquement, 5 Mo maximum
+                                <span class="drop-vide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 8 5-5 5 5"/><path d="M4 21h16"/></svg><br>Déposez le résultat signé ou <b>parcourez votre poste</b><br>PDF uniquement, 5 Mo maximum</span>
+                                <span class="drop-choisi" hidden aria-live="polite"><b class="drop-nom"></b> <span class="drop-taille"></span><br><span class="drop-changer">Changer de fichier</span></span>
                             </label>
                         </div>
 
@@ -157,6 +158,9 @@
     </main>
 
     <footer th:replace="~{fragments :: pied}"></footer>
+
+    <!-- Affiche le fichier choisi dans la zone du resultat ; sans JavaScript, le champ fichier reste utilisable. -->
+    <script th:src="@{/js/formulaires.js}" defer></script>
 
 </body>
 

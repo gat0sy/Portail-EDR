@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
@@ -47,6 +47,9 @@
 
         <section class="services" aria-label="Services disponibles">
 
+
+            <!-- Deposer et suivre : visiteur ou notaire seulement (les autres roles recevraient un refus). -->
+            <th:block sec:authorize="isAnonymous() or hasRole('NOTAIRE')">
 
             <!-- NEW REQUEST -->
 
@@ -128,7 +131,32 @@
 
             </a>
 
+            </th:block>
 
+            <!-- Conservateur et administrateur : leur espace a la place du depot et du suivi. -->
+            <a class="service-card service-request service-espace" sec:authorize="hasRole('CONSERVATEUR')" th:href="@{/conservateur/demandes}">
+                <div class="service-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                </div>
+                <h2>Demandes du bureau</h2>
+                <p>Vérifiez la conformité des dossiers de votre bureau et publiez les résultats.</p>
+                <div class="service-action">
+                    Accéder aux demandes du bureau
+                    <span>→</span>
+                </div>
+            </a>
+
+            <a class="service-card service-request service-espace" sec:authorize="hasRole('ADMINISTRATEUR')" th:href="@{/admin}">
+                <div class="service-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                </div>
+                <h2>Administration</h2>
+                <p>Gérez les bureaux de conservation, les livres fonciers et les comptes.</p>
+                <div class="service-action">
+                    Accéder à l'administration
+                    <span>→</span>
+                </div>
+            </a>
 
             <!-- PROFESSIONAL SPACE -->
 
@@ -217,10 +245,8 @@
 
                             <h3>Soumission</h3>
 
-                            <p>
-                                Formulaire, pièces justificatives
-                                et vérification du numéro.
-                            </p>
+                            <p sec:authorize="!hasRole('NOTAIRE')">Formulaire, pièces justificatives et vérification du numéro.</p>
+                            <p sec:authorize="hasRole('NOTAIRE')">Formulaire et pièces justificatives, depuis votre compte.</p>
 
                         </div>
 
@@ -293,10 +319,8 @@
 
                             <h3>Notification</h3>
 
-                            <p>
-                                Vous êtes informé par SMS
-                                de la disponibilité du résultat.
-                            </p>
+                            <p sec:authorize="!hasRole('NOTAIRE')">Vous êtes informé par SMS de la disponibilité du résultat.</p>
+                            <p sec:authorize="hasRole('NOTAIRE')">Vous êtes informé par courriel de la disponibilité du résultat.</p>
 
                         </div>
 

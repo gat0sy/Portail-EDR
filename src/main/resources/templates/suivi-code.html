@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head>
     <meta charset="UTF-8">
@@ -37,7 +37,15 @@
             </form>
         </section>
 
-        <div class="notice" style="margin-top:23px">
+        <div class="notice" style="margin-top:23px" sec:authorize="hasRole('NOTAIRE')">
+            <div class="info-icon">i</div>
+            <div>
+                <strong>Vos demandes de notaire</strong>
+                <p>Elles figurent dans <a th:href="@{/profil}">votre profil</a>, rubrique « Mes dernières demandes » : chacune s'y ouvre directement, sans code de suivi ni SMS.</p>
+            </div>
+        </div>
+
+        <div class="notice" style="margin-top:23px" sec:authorize="isAnonymous()">
             <div class="info-icon">i</div>
             <div>
                 <strong>Pas encore de demande ?</strong>

@@ -22,7 +22,7 @@ import sn.portailedr.repository.UtilisateurRepository;
 import sn.portailedr.security.CompteUtilisateur;
 
 /**
- * Contenu des pages Accueil, Connexion et Mon profil, et de l'en-tete selon le role.
+ * Contenu des pages Accueil, Connexion, Mon profil, et des textes qui dependent du role, ainsi que de l'en-tete.
  * L'en-tete et les blocs par role sont decides cote serveur (sec:authorize) :
  * un bloc qui ne concerne pas le role n'est pas envoye du tout.
  */
@@ -94,6 +94,68 @@ class PagesTest {
                 .contains("action=\"/connexion\"");
     }
 
+    // ---------------------------------------------------------------- accueil selon le role
+
+    @Test
+    void accueilDuVisiteurDecritLeParcoursParSms() {
+        assertThat(mvc.get().uri("/")).bodyText()
+                .contains("Formulaire, pièces justificatives et vérification du numéro.")
+                .contains("Vous êtes informé par SMS de la disponibilité du résultat.")
+                .doesNotContain("service-espace");
+    }
+
+    @Test
+    void accueilDuNotaireGardeDepotEtSuiviEtParleDeCourriel() {
+        assertThat(mvc.get().uri("/").with(user(notaire))).bodyText()
+                .contains("href=\"/demandes/nouvelle\"", "href=\"/suivi\"")
+                .contains("Vous êtes informé par courriel de la disponibilité du résultat.")
+                .doesNotContain("vérification du numéro", "informé par SMS", "service-espace");
+    }
+
+    @Test
+    void accueilDuConservateurMeneAuxDemandesDuBureauEtNonAuDepotNiAuSuivi() {
+        assertThat(mvc.get().uri("/").with(user(conservateur))).bodyText()
+                .contains("service-espace", "Accéder aux demandes du bureau")
+                .doesNotContain("href=\"/demandes/nouvelle\"", "href=\"/suivi\"", "Accéder à l'administration");
+    }
+
+    @Test
+    void accueilDeLAdministrateurMeneALAdministrationEtNonAuDepotNiAuSuivi() {
+        assertThat(mvc.get().uri("/").with(user(administrateur))).bodyText()
+                .contains("service-espace", "Accéder à l'administration")
+                .doesNotContain("href=\"/demandes/nouvelle\"", "href=\"/suivi\"", "Accéder aux demandes du bureau");
+    }
+
+    // ---------------------------------------------------------------- connexion deja connecte
+
+    @Test
+    void unUtilisateurConnecteQuiOuvreLaConnexionEstRenvoyeASonProfil() {
+        for (CompteUtilisateur compte : new CompteUtilisateur[] {notaire, conservateur, administrateur}) {
+            assertThat(mvc.get().uri("/connexion").with(user(compte))).hasRedirectedUrl("/profil");
+        }
+    }
+
+    // ---------------------------------------------------------------- nouvelle demande et suivi pour un notaire
+
+    @Test
+    void leDeroulementDeLaNouvelleDemandeSuitLeRole() {
+        assertThat(mvc.get().uri("/demandes/nouvelle")).bodyText()
+                .contains("Formulaire, pièces et vérification du numéro", "Vous êtes notifié par SMS");
+        assertThat(mvc.get().uri("/demandes/nouvelle").with(user(notaire))).bodyText()
+                .contains("Vous êtes notifié par courriel")
+                .doesNotContain("vérification du numéro", "notifié par SMS");
+    }
+
+    @Test
+    void laSaisieDuCodeDeSuiviRenvoieLeNotaireASonProfil() {
+        assertThat(mvc.get().uri("/suivi")).bodyText()
+                .contains("sans créer de compte")
+                .doesNotContain("Mes dernières demandes");
+        assertThat(mvc.get().uri("/suivi").with(user(notaire))).bodyText()
+                .contains("Mes dernières demandes")
+                .doesNotContain("sans créer de compte", "Pas encore de demande");
+    }
+
     // ---------------------------------------------------------------- en-tete selon le role
 
     @Test
@@ -141,12 +203,15 @@ class PagesTest {
         assertThat(mvc.get().uri("/profil").with(user(notaire))).hasStatusOk().bodyText()
                 .contains("Me Mariama Fall", "m.fall@test.sn", "Notaire")
                 .doesNotContain("Bureau de rattachement", "Bureau d'affectation")
+                .contains("Adressez-vous à lui pour toute modification")
                 .contains("Mes dernières demandes", "Aucune demande pour le moment.");
     }
 
     @Test
     void profilDeLAdministrateur() {
         assertThat(mvc.get().uri("/profil").with(user(administrateur))).hasStatusOk().bodyText()
+                .contains("href=\"/admin/profils\"")
+                .doesNotContain("Adressez-vous à lui pour toute modification")
                 .contains("Aïssatou Ba", "a.ba@test.sn", "Administrateur")
                 .doesNotContain("Bureau de rattachement", "Bureau d'affectation")
                 .doesNotContain("Mes dernières demandes");

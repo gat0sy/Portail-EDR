@@ -1,7 +1,7 @@
 /*
  * Petits comportements d'affichage des formulaires, sans bibliotheque.
  * Rien n'en depend : sans JavaScript, les formulaires restent complets et le serveur verifie tout.
- *   1. Zones de fichier (nouvelle demande) : nom et taille du fichier choisi.
+ *   1. Zones de fichier (nouvelle demande, resultat du conservateur) : nom et taille du fichier choisi.
  *   2. Bureau d'affectation (profils) : affiche seulement pour le role Conservateur.
  */
 (function () {
