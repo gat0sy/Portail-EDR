@@ -168,13 +168,16 @@ public class ProfilAdministrationService {
                 });
     }
 
-    /** Un conservateur ne voit que les demandes de son bureau : il en a forcement un. */
+    /**
+     * Seul un conservateur a un bureau : il ne voit que les demandes de ce bureau, il en a donc forcement un.
+     * Pour un notaire ou un administrateur, un bureau envoye par le formulaire est ignore (le compte n'en a pas).
+     */
     private Bureau bureauDuFormulaire(ProfilFormulaire formulaire) {
-        if (formulaire.getIdBureau() == null) {
-            if (formulaire.getRole() == Role.CONSERVATEUR) {
-                throw new RegleMetierException("Un conservateur doit être affecté à un bureau.", "idBureau");
-            }
+        if (formulaire.getRole() != Role.CONSERVATEUR) {
             return null;
+        }
+        if (formulaire.getIdBureau() == null) {
+            throw new RegleMetierException("Un conservateur doit être affecté à un bureau.", "idBureau");
         }
         return bureaux.findById(formulaire.getIdBureau())
                 .orElseThrow(() -> new RegleMetierException("Bureau introuvable.", "idBureau"));

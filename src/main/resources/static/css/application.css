@@ -132,3 +132,37 @@
     font-size: 15px;
     letter-spacing: .15em;
 }
+
+/* L'attribut hidden l'emporte sur les display des classes (zones de fichier, bureau d'affectation). */
+[hidden] {
+    display: none !important;
+}
+
+/* Zone de fichier : fichier choisi (js/formulaires.js). */
+.drop.choisi {
+    border-style: solid;
+    border-color: var(--ok);
+    background: var(--okbg);
+    color: var(--ink);
+}
+
+.drop.choisi .drop-nom {
+    color: var(--ok);
+    word-break: break-all;
+}
+
+.drop.choisi .drop-nom:before {
+    content: "\2713\00a0";
+}
+
+.drop .drop-changer {
+    color: var(--pd);
+    font-weight: 650;
+    text-decoration: underline;
+}
+
+/* Le champ fichier est invisible : le cadre montre le focus clavier. */
+.drop:focus-within {
+    outline: 2px solid var(--p);
+    outline-offset: 2px;
+}

@@ -13,8 +13,8 @@ public record ProfilVue(String nom, String email, String telephone, Role role, S
         return role.getLibelle();
     }
 
-    /** Libelle du prototype : un notaire est "rattache", un conservateur ou un administrateur est "affecte". */
-    public String libelleBureau() {
-        return role == Role.NOTAIRE ? "Bureau de rattachement" : "Bureau d'affectation";
+    /** Seul un conservateur a un bureau d'affectation : la ligne n'est affichee que pour lui. */
+    public boolean afficheBureau() {
+        return role == Role.CONSERVATEUR;
     }
 }

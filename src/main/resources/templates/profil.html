@@ -41,9 +41,9 @@
                         <div><dt>Rôle</dt><dd th:text="${profil.roleLibelle}">Notaire</dd></div>
                         <div><dt>Adresse e-mail</dt><dd th:text="${profil.email}">m.fall@exemple.sn</dd></div>
                         <div><dt>Téléphone</dt><dd th:text="${profil.telephone}">+221 33 000 01 01</dd></div>
-                        <div>
-                            <dt th:text="${profil.libelleBureau}">Bureau d'affectation</dt>
-                            <dd th:text="${profil.bureau} ?: 'Aucun'">Aucun</dd>
+                        <div th:if="${profil.afficheBureau}">
+                            <dt>Bureau d'affectation</dt>
+                            <dd th:text="${profil.bureau}">Bureau de Dakar-Plateau</dd>
                         </div>
                     </dl>
                     <p class="hint" style="margin-top:20px">Ces informations sont gérées par l'administrateur de la plateforme. Adressez-vous à lui pour toute modification.</p>

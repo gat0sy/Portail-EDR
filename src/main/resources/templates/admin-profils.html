@@ -42,7 +42,7 @@
                             <tr th:each="compte : ${profils}">
                                 <td><b th:text="${compte.nom}">Aïssatou Ba</b><small th:text="${compte.email}">a.ba@exemple.sn</small></td>
                                 <td><span class="badge" th:classappend="${compte.badgeRole}" th:text="${compte.roleLibelle}">Administrateur</span></td>
-                                <td th:text="${compte.bureau} ?: 'Aucun'">Aucun</td>
+                                <td><th:block th:if="${compte.afficheBureau}" th:text="${compte.bureau}">Bureau de Dakar-Plateau</th:block></td>
                                 <td>
                                     <span class="badge b-pay" th:if="${compte.actif}">Actif</span>
                                     <span class="badge b-exp" th:unless="${compte.actif}">Désactivé</span>
@@ -90,14 +90,14 @@
                     </select>
                     <p class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Erreur</p>
                 </div>
-                <div class="field">
+                <div class="field" data-bureau-conservateur="u-role">
                     <label for="u-bureau">Bureau d'affectation</label>
                     <select class="in" id="u-bureau" th:field="*{idBureau}">
                         <option value="">Aucun</option>
                         <option th:each="choix : ${choixBureaux}" th:value="${choix.id}" th:text="${choix.nom}">Bureau de Dakar-Plateau</option>
                     </select>
                     <p class="field-error" th:if="${#fields.hasErrors('idBureau')}" th:errors="*{idBureau}">Erreur</p>
-                    <p class="hint">Obligatoire pour un conservateur : il ne voit que les demandes de son bureau.</p>
+                    <p class="hint">Conservateur seulement : il ne voit que les demandes de son bureau. Ignoré pour les autres rôles.</p>
                 </div>
                 <div class="field">
                     <label for="u-mdp">Mot de passe provisoire</label>
@@ -137,14 +137,14 @@
                         </select>
                         <p class="field-error" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Erreur</p>
                     </div>
-                    <div class="field">
+                    <div class="field" data-bureau-conservateur="m-role">
                         <label for="m-bureau">Bureau d'affectation</label>
                         <select class="in" id="m-bureau" th:field="*{idBureau}">
                             <option value="">Aucun</option>
                             <option th:each="choix : ${choixBureaux}" th:value="${choix.id}" th:text="${choix.nom}">Bureau de Dakar-Plateau</option>
                         </select>
                         <p class="field-error" th:if="${#fields.hasErrors('idBureau')}" th:errors="*{idBureau}">Erreur</p>
-                        <p class="hint">Obligatoire pour un conservateur : il ne voit que les demandes de son bureau.</p>
+                        <p class="hint">Conservateur seulement : il ne voit que les demandes de son bureau. Ignoré pour les autres rôles.</p>
                     </div>
                     <div class="actions">
                         <button class="btn p block" type="submit">Enregistrer le profil</button>
@@ -170,6 +170,8 @@
     </main>
 
     <footer th:replace="~{fragments :: pied}"></footer>
+
+    <script th:src="@{/js/formulaires.js}" defer></script>
 
 </body>
 

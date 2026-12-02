@@ -65,6 +65,13 @@ class AnnuaireTest {
     }
 
     @Test
+    void plusDeFiltreNotairesMaisLeBlocDeLaChambreDesNotairesReste() {
+        assertThat(mvc.get().uri("/annuaire")).bodyText()
+                .doesNotContain("href=\"#notaires\"")
+                .contains("Trouver un notaire", "Chambre des notaires du Sénégal");
+    }
+
+    @Test
     void laRechercheFiltreParNomVilleOuCode() {
         assertThat(mvc.get().uri("/annuaire?q=gw")).bodyText()
                 .contains("Bureau de Pikine")

@@ -48,7 +48,11 @@
 
                     <div class="notice" style="margin-bottom:23px" th:if="${retourDeVerification}" role="status">
                         <div class="info-icon">i</div>
-                        <div><p>Vos informations ont été conservées. Ajoutez à nouveau les pièces avant de continuer : un nouveau code vous sera envoyé.</p></div>
+                        <div>
+                            <p>Vos informations ont été conservées. Ajoutez à nouveau les pièces avant de continuer : un nouveau code vous sera envoyé.</p>
+                            <!-- bouton du formulaire "recommencer" plus bas (un formulaire ne peut pas en contenir un autre) -->
+                            <button class="btn s" type="submit" form="recommencer" style="margin-top:12px">Recommencer</button>
+                        </div>
                     </div>
 
                     <p class="field-error" th:if="${#fields.hasGlobalErrors()}" th:each="message : ${#fields.globalErrors()}" th:text="${message}">Erreur</p>
@@ -130,26 +134,29 @@
                         <div class="grid2" sec:authorize="isAnonymous()">
                             <div>
                                 <span class="label">Carte nationale d'identité, recto</span>
-                                <label class="drop">
+                                <label class="drop" data-fichier>
                                     <input type="file" name="cniRecto" accept=".jpg,.jpeg,.png" required>
-                                    <b>Ajouter une photo</b><br>JPG ou PNG, 5 Mo maximum
+                                    <span class="drop-vide"><b>Ajouter une photo</b><br>JPG ou PNG, 5 Mo maximum</span>
+                                    <span class="drop-choisi" hidden aria-live="polite"><b class="drop-nom"></b> <span class="drop-taille"></span><br><span class="drop-changer">Changer de fichier</span></span>
                                 </label>
                                 <p class="field-error" th:if="${#fields.hasErrors('cniRecto')}" th:errors="*{cniRecto}">Erreur</p>
                             </div>
                             <div>
                                 <span class="label">Carte nationale d'identité, verso</span>
-                                <label class="drop">
+                                <label class="drop" data-fichier>
                                     <input type="file" name="cniVerso" accept=".jpg,.jpeg,.png" required>
-                                    <b>Ajouter une photo</b><br>JPG ou PNG, 5 Mo maximum
+                                    <span class="drop-vide"><b>Ajouter une photo</b><br>JPG ou PNG, 5 Mo maximum</span>
+                                    <span class="drop-choisi" hidden aria-live="polite"><b class="drop-nom"></b> <span class="drop-taille"></span><br><span class="drop-changer">Changer de fichier</span></span>
                                 </label>
                                 <p class="field-error" th:if="${#fields.hasErrors('cniVerso')}" th:errors="*{cniVerso}">Erreur</p>
                             </div>
                         </div>
                         <div class="field f-bien">
                             <span class="label">Copie du titre foncier</span>
-                            <label class="drop">
+                            <label class="drop" data-fichier>
                                 <input type="file" name="copieTitreFoncier" accept=".pdf,.jpg,.jpeg,.png">
-                                <b>Ajouter la copie</b><br>PDF, JPG ou PNG, 5 Mo maximum
+                                <span class="drop-vide"><b>Ajouter la copie</b><br>PDF, JPG ou PNG, 5 Mo maximum</span>
+                                <span class="drop-choisi" hidden aria-live="polite"><b class="drop-nom"></b> <span class="drop-taille"></span><br><span class="drop-changer">Changer de fichier</span></span>
                             </label>
                             <p class="field-error" th:if="${#fields.hasErrors('copieTitreFoncier')}" th:errors="*{copieTitreFoncier}">Erreur</p>
                         </div>
@@ -191,9 +198,17 @@
             </div>
         </section>
 
+        <!-- Abandonne la demande en attente (et ses pieces temporaires), puis affiche un formulaire vide. -->
+        <form id="recommencer" th:if="${retourDeVerification}" th:action="@{/demandes/nouvelle}" method="post" hidden>
+            <input type="hidden" name="recommencer" value="">
+        </form>
+
     </main>
 
     <footer th:replace="~{fragments :: pied}"></footer>
+
+    <!-- Affiche le fichier choisi dans chaque zone ; sans JavaScript, les champs fichier restent utilisables. -->
+    <script th:src="@{/js/formulaires.js}" defer></script>
 
 </body>
 

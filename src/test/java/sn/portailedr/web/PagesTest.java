@@ -132,15 +132,15 @@ class PagesTest {
     void profilDuConservateurAfficheSesInformationsEtSonBureau() {
         assertThat(mvc.get().uri("/profil").with(user(conservateur))).hasStatusOk().bodyText()
                 .contains("Moussa Diop", "m.diop@test.sn", "+221 33 000 00 01", "Conservateur")
-                .contains("Bureau de Dakar-Plateau")
+                .contains("Bureau d'affectation", "Bureau de Dakar-Plateau")
                 .doesNotContain("Mes dernières demandes");
     }
 
     @Test
-    void profilDuNotaireAfficheAucunBureauEtSesDemandes() {
+    void profilDuNotaireNAffichePasDeBureauMaisSesDemandes() {
         assertThat(mvc.get().uri("/profil").with(user(notaire))).hasStatusOk().bodyText()
                 .contains("Me Mariama Fall", "m.fall@test.sn", "Notaire")
-                .contains("Bureau de rattachement", "Aucun")
+                .doesNotContain("Bureau de rattachement", "Bureau d'affectation")
                 .contains("Mes dernières demandes", "Aucune demande pour le moment.");
     }
 
@@ -148,6 +148,7 @@ class PagesTest {
     void profilDeLAdministrateur() {
         assertThat(mvc.get().uri("/profil").with(user(administrateur))).hasStatusOk().bodyText()
                 .contains("Aïssatou Ba", "a.ba@test.sn", "Administrateur")
+                .doesNotContain("Bureau de rattachement", "Bureau d'affectation")
                 .doesNotContain("Mes dernières demandes");
     }
 }

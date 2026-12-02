@@ -9,6 +9,11 @@ public record ProfilLigne(Long id, String nom, String email, Role role, String b
         return role.getLibelle();
     }
 
+    /** Seul un conservateur a un bureau : la colonne reste vide pour les autres comptes. */
+    public boolean afficheBureau() {
+        return role == Role.CONSERVATEUR;
+    }
+
     /** Couleurs de badge du prototype : b-dis administrateur, b-enc conservateur, b-sou notaire. */
     public String badgeRole() {
         return switch (role) {

@@ -8,6 +8,8 @@ import static org.springframework.security.test.web.servlet.response.SecurityMoc
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.unauthenticated;
 
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -175,6 +177,73 @@ class ProfilsAdminTest {
                 .contains("Le nom est obligatoire.", "Adresse e-mail invalide.", "Le téléphone est obligatoire.",
                         "Choisissez un rôle.", "Le mot de passe provisoire doit comporter au moins 8 caractères.");
         assertThat(journal()).isEmpty();
+    }
+
+    // ---------------------------------------------------------------- bureau : conservateur seulement
+
+    @Test
+    void unBureauEnvoyePourUnNotaireEstIgnore() {
+        creer("Me Awa Ndiaye", "a.ndiaye@test.sn", "NOTAIRE", String.valueOf(idBureau("Bureau de Pikine")), "provisoire-2026");
+
+        assertThat(utilisateurs.findByEmailIgnoreCase("a.ndiaye@test.sn").orElseThrow().getBureau()).isNull();
+        assertThat(journal()).containsExactly("Création du profil Me Awa Ndiaye (Notaire)");
+    }
+
+    @Test
+    void unBureauEnvoyePourUnAdministrateurEstIgnore() {
+        creer("Awa Sy", "a.sy@test.sn", "ADMINISTRATEUR", String.valueOf(idBureau("Bureau de Pikine")), "provisoire-2026");
+
+        assertThat(utilisateurs.findByEmailIgnoreCase("a.sy@test.sn").orElseThrow().getBureau()).isNull();
+        assertThat(journal()).containsExactly("Création du profil Awa Sy (Administrateur)");
+    }
+
+    @Test
+    void unBureauInconnuEnvoyePourUnNotaireNEstPasUneErreur() {
+        assertThat(redirection(creer("Me Awa Ndiaye", "a.ndiaye@test.sn", "NOTAIRE", "999999", "provisoire-2026")))
+                .isEqualTo("/admin/profils");
+        assertThat(utilisateurs.findByEmailIgnoreCase("a.ndiaye@test.sn").orElseThrow().getBureau()).isNull();
+    }
+
+    @Test
+    void unConservateurDevenuNotairePerdSonBureauMemeSiLeFormulaireEnEnvoieUn() {
+        Utilisateur conservateur = comptes.conservateur();
+
+        mvc.post().uri("/admin/profils/{id}", conservateur.getId()).with(user(compteAdmin)).with(csrf())
+                .param("nom", "Test Conservateur").param("email", "conservateur@test.sn")
+                .param("telephone", "+221 77 000 00 00").param("role", "NOTAIRE")
+                .param("idBureau", String.valueOf(idBureau("Bureau de Dakar-Plateau")))
+                .exchange();
+
+        assertThat(utilisateurs.findById(conservateur.getId()).orElseThrow().getBureau()).isNull();
+        assertThat(journal()).containsExactly("Modification du profil Test Conservateur",
+                "Retrait de l'affectation de Test Conservateur");
+    }
+
+    /** Ligne du tableau d'un compte, reperee par son adresse. */
+    private String ligneDuTableau(String email) throws Exception {
+        String html = mvc.get().uri("/admin/profils").with(user(compteAdmin)).exchange().getResponse().getContentAsString();
+        Matcher ligne = Pattern.compile("<tr>(?:(?!</tr>).)*?" + Pattern.quote(email) + ".*?</tr>", Pattern.DOTALL)
+                .matcher(html);
+        assertThat(ligne.find()).as("ligne de " + email).isTrue();
+        return ligne.group();
+    }
+
+    @Test
+    void leTableauNAfficheUnBureauQuePourUnConservateur() throws Exception {
+        comptes.conservateur();
+        // compte ancien : un notaire enregistre avec un bureau avant cette regle
+        utilisateurs.save(new Utilisateur("Me Ancien Notaire", "ancien@test.sn", "+221 77 000 00 00",
+                encodeur.encode("provisoire-2026"), Role.NOTAIRE, bureaux.findByNom("Bureau de Pikine").orElseThrow()));
+
+        assertThat(ligneDuTableau("conservateur@test.sn")).contains("Bureau de Dakar-Plateau");
+        assertThat(ligneDuTableau("ancien@test.sn")).doesNotContain("Bureau de Pikine", "Aucun");
+        assertThat(ligneDuTableau("admin@test.sn")).doesNotContain("Aucun");
+    }
+
+    @Test
+    void leChampBureauEstMarquePourNApparaitreQuAvecLeRoleConservateur() {
+        assertThat(mvc.get().uri("/admin/profils").with(user(compteAdmin))).bodyText()
+                .contains("data-bureau-conservateur", "/js/formulaires.js");
     }
 
     // ---------------------------------------------------------------- modification et affectation

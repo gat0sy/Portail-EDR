@@ -17,7 +17,7 @@ public record SuiviVue(String reference, String objet, String numeroTitreFoncier
         String dateLimitePaiement, String paiementConfirme, String typeResultat, boolean telechargementOuvert,
         String telechargementJusquau, long joursTelechargement, List<LigneHistorique> historique) {
 
-    /** Une etape de la frise ; classe CSS du prototype : done, cur, et last pour la derniere. */
+    /** Une etape de la frise ; classe CSS du prototype : done, cur, et last pour la derniere (toutes done si PAYEE). */
     public record Etape(String libelle, String date, String classe) {
     }
 

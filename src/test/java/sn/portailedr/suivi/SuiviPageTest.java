@@ -7,7 +7,11 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.assertj.core.api.AbstractStringAssert;
 import org.junit.jupiter.api.Test;
@@ -59,6 +63,63 @@ class SuiviPageTest extends SuiviTestBase {
                 "déposer une nouvelle demande");
         page(donnees.particulier(StatutDemande.EXPIREE)).contains("Le délai de paiement est dépassé",
                 "le résultat n'est plus accessible");
+    }
+
+    // ---------------------------------------------------------------- frise
+
+    private static final Pattern FRISE = Pattern.compile("<ol class=\"tl\">(.*?)</ol>", Pattern.DOTALL);
+    private static final Pattern ETAPE = Pattern.compile("<li(?: class=\"([^\"]*)\")?>");
+
+    /** Classes CSS des etapes de la frise, dans l'ordre ; liste vide si la page n'a pas de frise. */
+    private List<String> frise(Demande demande) {
+        MockHttpSession session = new MockHttpSession();
+        parcours.ouvrir(session, demande.getReference());
+        String html;
+        try {
+            html = mvc.get().uri("/suivi/" + demande.getReference()).session(session).exchange()
+                    .getResponse().getContentAsString();
+        } catch (java.io.UnsupportedEncodingException erreur) {
+            throw new IllegalStateException(erreur);
+        }
+        Matcher frise = FRISE.matcher(html);
+        List<String> classes = new ArrayList<>();
+        if (frise.find()) {
+            Matcher etape = ETAPE.matcher(frise.group(1));
+            while (etape.find()) {
+                classes.add(etape.group(1) == null ? "" : etape.group(1));
+            }
+        }
+        return classes;
+    }
+
+    @Test
+    void friseSoumise() {
+        assertThat(frise(donnees.particulier(StatutDemande.SOUMISE))).containsExactly("cur", "", "", "last");
+    }
+
+    @Test
+    void friseEnCours() {
+        assertThat(frise(donnees.particulier(StatutDemande.EN_COURS))).containsExactly("done", "cur", "", "last");
+    }
+
+    @Test
+    void friseDisponible() {
+        assertThat(frise(donnees.disponible(donnees.particulier(StatutDemande.SOUMISE))))
+                .containsExactly("done", "done", "cur", "last");
+    }
+
+    /** Payee : statut final, toutes les etapes et tous les traits sont pleins, y compris le dernier. */
+    @Test
+    void friseEntierementPleineQuandLaDemandeEstPayee() {
+        assertThat(frise(donnees.payee(donnees.particulier(StatutDemande.SOUMISE), Instant.now())))
+                .containsExactly("done", "done", "done", "done last");
+    }
+
+    /** Rejetee ou expiree : pas de frise, le texte d'explication dit ce qui s'est passe. */
+    @ParameterizedTest
+    @EnumSource(value = StatutDemande.class, names = {"REJETEE", "EXPIREE"})
+    void pasDeFrisePourUneDemandeRejeteeOuExpiree(StatutDemande statut) {
+        assertThat(frise(donnees.particulier(statut))).isEmpty();
     }
 
     // ---------------------------------------------------------------- disponible

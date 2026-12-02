@@ -243,12 +243,16 @@ public class SuiviService {
         };
     }
 
-    /** Frise du prototype. La date du passage EN_COURS n'est pas une colonne : elle n'est pas affichee. */
+    /**
+     * Frise du prototype. La date du passage EN_COURS n'est pas une colonne : elle n'est pas affichee.
+     * PAYEE est la fin du parcours : aucune etape n'est "en cours", toutes sont pleines (done), la derniere aussi.
+     */
     private static List<Etape> frise(Demande demande, Optional<Resultat> resultat, Optional<Paiement> paye) {
         int courant = FRISE.indexOf(demande.getStatut());
         if (courant < 0) {
             return List.of();
         }
+        boolean termine = demande.getStatut() == StatutDemande.PAYEE;
         List<String> dates = new ArrayList<>();
         dates.add(DATE_COURTE.format(demande.getDateSoumission()));
         dates.add(null);
@@ -256,7 +260,7 @@ public class SuiviService {
         dates.add(paye.map(trouve -> DATE_COURTE.format(trouve.getDatePaiement())).orElse(null));
         List<Etape> etapes = new ArrayList<>();
         for (int i = 0; i < FRISE.size(); i++) {
-            String classe = i < courant ? "done" : i == courant ? "cur" : "";
+            String classe = i < courant || termine ? "done" : i == courant ? "cur" : "";
             if (i == FRISE.size() - 1) {
                 classe = (classe + " last").trim();
             }

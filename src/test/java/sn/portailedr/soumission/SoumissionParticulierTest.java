@@ -1,6 +1,7 @@
 package sn.portailedr.soumission;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static sn.portailedr.soumission.FichiersDeTest.imageDeguisee;
 import static sn.portailedr.soumission.FichiersDeTest.jpg;
 import static sn.portailedr.soumission.FichiersDeTest.jpgALaLimite;
@@ -518,6 +519,63 @@ class SoumissionParticulierTest {
         assertThat(mvc.get().uri("/demandes/nouvelle").session(session)).hasStatusOk().bodyText()
                 .contains("value=\"12405/NGA\"", "value=\"Awa Ndiaye\"")
                 .contains("Ajoutez à nouveau les pièces");
+    }
+
+    // ---------------------------------------------------------------- zones de fichier
+
+    /** Le script ne fait qu'afficher le fichier choisi : sans lui, ce sont de vrais champs fichier. */
+    @Test
+    void lesZonesDeFichierSontDeVraisChampsAvecUnScriptDAffichage() {
+        assertThat(mvc.get().uri("/demandes/nouvelle").session(session)).hasStatusOk().bodyText()
+                .contains("type=\"file\" name=\"cniRecto\"", "type=\"file\" name=\"cniVerso\"",
+                        "type=\"file\" name=\"copieTitreFoncier\"")
+                .contains("data-fichier", "/js/formulaires.js");
+    }
+
+    @Test
+    void leScriptEstServiAUnVisiteur() {
+        assertThat(mvc.get().uri("/js/formulaires.js")).hasStatusOk();
+    }
+
+    // ---------------------------------------------------------------- recommencer
+
+    @Test
+    void leRetourAuFormulaireProposeDeRecommencer() {
+        parcours.bienParticulier(session, "12.405/NGA");
+
+        assertThat(mvc.get().uri("/demandes/nouvelle").session(session)).hasStatusOk().bodyText()
+                .contains("Recommencer", "name=\"recommencer\"");
+    }
+
+    @Test
+    void unFormulaireNeufNeProposePasDeRecommencer() {
+        assertThat(mvc.get().uri("/demandes/nouvelle").session(session)).hasStatusOk().bodyText()
+                .doesNotContain("Recommencer", "name=\"recommencer\"");
+    }
+
+    @Test
+    void recommencerAbandonneLaDemandeEnAttenteEtSupprimeSesFichiers() {
+        parcours.bienParticulier(session, "12.405/NGA");
+        List<String> enAttente = enCours(session).demande().pieces().stream().map(PieceEnAttente::fichierTemporaire)
+                .toList();
+        List<Long> avant = lignesEnBase();
+
+        assertThat(mvc.post().uri("/demandes/nouvelle").with(csrf()).session(session).param("recommencer", ""))
+                .hasRedirectedUrl("/demandes/nouvelle");
+
+        assertThat(enCours(session)).isNull();
+        assertThat(enAttente).allSatisfy(fichier -> assertThat(Path.of(fichier)).doesNotExist());
+        assertThat(lignesEnBase()).isEqualTo(avant);
+        assertThat(mvc.get().uri("/demandes/nouvelle").session(session)).hasStatusOk().bodyText()
+                .doesNotContain("Vos informations ont été conservées", "value=\"12405/NGA\"", "value=\"Awa Ndiaye\"");
+        // plus de demande en attente : la page du code renvoie au formulaire
+        assertThat(mvc.get().uri(VERIFICATION).session(session)).hasRedirectedUrl("/demandes/nouvelle");
+    }
+
+    @Test
+    void recommencerSansDemandeEnAttenteAfficheSimplementLeFormulaire() {
+        assertThat(mvc.post().uri("/demandes/nouvelle").with(csrf()).session(session).param("recommencer", ""))
+                .hasRedirectedUrl("/demandes/nouvelle");
     }
 
     @Test

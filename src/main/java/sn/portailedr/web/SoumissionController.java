@@ -89,6 +89,17 @@ public class SoumissionController {
         }
     }
 
+    /**
+     * Bouton "Recommencer" du formulaire repris apres l'etape SMS : la demande en attente est abandonnee.
+     * Retirer l'attribut de session supprime ses fichiers temporaires (SoumissionEnCours.valueUnbound).
+     * Meme adresse que le depot, distinguee par le parametre "recommencer".
+     */
+    @PostMapping(value = "/demandes/nouvelle", params = "recommencer")
+    public String recommencer(HttpSession session) {
+        session.removeAttribute(SoumissionEnCours.ATTRIBUT);
+        return FORMULAIRE;
+    }
+
     private String afficher(Model model) {
         model.addAttribute("bureaux", service.bureaux());
         return "demande-nouvelle";
