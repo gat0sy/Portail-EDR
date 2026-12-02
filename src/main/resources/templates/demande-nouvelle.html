@@ -153,7 +153,7 @@
                             </label>
                             <p class="field-error" th:if="${#fields.hasErrors('copieTitreFoncier')}" th:errors="*{copieTitreFoncier}">Erreur</p>
                         </div>
-                        <p class="hint" sec:authorize="isAnonymous()">Les photos de votre CNI ne sont visibles que par le conservateur du bureau compétent et sont supprimées après la clôture de la demande.</p>
+                        <p class="hint" sec:authorize="isAnonymous()">Les photos de votre CNI ne sont visibles que par le conservateur du bureau compétent.</p>
                         <p class="hint f-personne" sec:authorize="hasRole('NOTAIRE')">Aucune pièce n'est requise pour une demande portant sur une personne.</p>
                     </div>
 
