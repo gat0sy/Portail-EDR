@@ -97,6 +97,19 @@ class DemandesDuBureauTest extends ConservateurTestBase {
                 .doesNotContain("Publier le résultat");
     }
 
+    /** Un nom tres long est raccourci a l'ecran (CSS) ; le nom complet reste lisible au survol (title). */
+    @Test
+    void unNomDePieceTresLongGardeSonNomCompletEnInfobulle() {
+        Demande demande = donnees.particulier(StatutDemande.SOUMISE);
+        PieceJointe fichier = piece(demande, TypePiece.CNI_RECTO, "jpg", JPG);
+        String longNom = "x".repeat(150) + ".jpg";
+        pieces.delete(fichier);
+        pieces.save(new PieceJointe(TypePiece.CNI_RECTO, longNom, fichier.getChemin(), demande));
+
+        assertThat(page("/conservateur/demandes/" + demande.getReference()))
+                .contains("class=\"nom-fichier\"", "title=\"" + longNom);
+    }
+
     @Test
     void leDetailDUneDemandeEnCoursProposeLaPublication() {
         Demande demande = donnees.particulier(StatutDemande.EN_COURS);

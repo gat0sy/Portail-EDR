@@ -385,13 +385,8 @@ public class SoumissionService {
         }
     }
 
-    /** Nom d'origine, pour l'affichage seulement : sans chemin, et jamais vide. */
+    /** Nom d'origine, pour l'affichage seulement (voir NomDOrigine). */
     private static String nomOrigine(MultipartFile fichier) {
-        String nom = fichier.getOriginalFilename();
-        if (nom == null || nom.isBlank()) {
-            return "piece";
-        }
-        String sansChemin = nom.substring(Math.max(nom.lastIndexOf('/'), nom.lastIndexOf('\\')) + 1);
-        return sansChemin.length() > 200 ? sansChemin.substring(0, 200) : sansChemin;
+        return NomDOrigine.pourAffichage(fichier.getOriginalFilename());
     }
 }

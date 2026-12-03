@@ -521,6 +521,26 @@ class SoumissionParticulierTest {
                 .contains("Ajoutez à nouveau les pièces");
     }
 
+    // ---------------------------------------------------------------- nom d'origine trop long
+
+    /** Un nom de fichier tres long n'est pas une erreur : le nom affiche est coupe a la limite, extension gardee. */
+    @Test
+    void unNomDeFichierTresLongEstAccepteEtCoupeEnGardantLExtension() throws Exception {
+        String longNom = "scan-de-ma-carte-nationale-d-identite-".repeat(10) + ".jpg";
+        org.springframework.mock.web.MockMultipartFile recto = new org.springframework.mock.web.MockMultipartFile(
+                "cniRecto", longNom, "image/jpeg", jpg("cniRecto").getBytes());
+
+        assertThat(parcours.formulaire(session, null, champsBien("12.405/NGA"), recto, png("cniVerso"),
+                pdf("copieTitreFoncier"))).hasRedirectedUrl(VERIFICATION);
+        parcours.code(session, codeEnvoye(session));
+
+        String garde = jdbc.sql("SELECT nom_fichier FROM piece_jointe WHERE type = 'CNI_RECTO'")
+                .query(String.class).single();
+        assertThat(longNom).hasSizeGreaterThan(sn.portailedr.service.NomDOrigine.LONGUEUR_MAX);
+        assertThat(garde).hasSize(sn.portailedr.service.NomDOrigine.LONGUEUR_MAX).endsWith(".jpg")
+                .startsWith("scan-de-ma-carte-nationale");
+    }
+
     // ---------------------------------------------------------------- zones de fichier
 
     /** Le script ne fait qu'afficher le fichier choisi : sans lui, ce sont de vrais champs fichier. */

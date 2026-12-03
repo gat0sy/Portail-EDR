@@ -26,7 +26,10 @@
             vide.hidden = Boolean(fichier);
             choisi.hidden = !fichier;
             if (fichier) {
-                choisi.querySelector('.drop-nom').textContent = fichier.name;
+                var nom = choisi.querySelector('.drop-nom');
+                nom.textContent = fichier.name;
+                // un nom long est raccourci a l'ecran (CSS) : le nom complet reste au survol
+                nom.title = fichier.name;
                 choisi.querySelector('.drop-taille').textContent = taille(fichier.size);
             }
         }

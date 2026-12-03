@@ -92,7 +92,7 @@
                         <div class="file" th:each="piece, etat : ${d.pieces}" th:style="${etat.first} ? 'margin-top:0'">
                             <span class="file-ic" th:if="${piece.image}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4M6 16h6"/></svg></span>
                             <span class="file-ic" th:unless="${piece.image}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg></span>
-                            <div class="grow"><strong th:text="${piece.libelle}">CNI, recto</strong><small th:text="${piece.taille.isEmpty()} ? ${piece.nomFichier} : |${piece.nomFichier} · ${piece.taille}|">cni_recto.jpg · 1,2 Mo</small></div>
+                            <div class="grow"><strong th:text="${piece.libelle}">CNI, recto</strong><small class="ligne-fichier"><span class="nom-fichier" th:text="${piece.nomFichier}" th:title="${piece.nomFichier}">cni_recto.jpg</span><span th:unless="${piece.taille.isEmpty()}" th:text="| · ${piece.taille}|"> · 1,2 Mo</span></small></div>
                             <a th:href="@{/conservateur/demandes/{r}/pieces/{id}(r=${d.reference},id=${piece.id})}" target="_blank" rel="noopener">Ouvrir</a>
                         </div>
                     </div>
@@ -132,7 +132,7 @@
                             <label class="drop" data-fichier>
                                 <input type="file" name="fichier" accept=".pdf" required>
                                 <span class="drop-vide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 8 5-5 5 5"/><path d="M4 21h16"/></svg><br>Déposez le résultat signé ou <b>parcourez votre poste</b><br>PDF uniquement, 5 Mo maximum</span>
-                                <span class="drop-choisi" hidden aria-live="polite"><b class="drop-nom"></b> <span class="drop-taille"></span><br><span class="drop-changer">Changer de fichier</span></span>
+                                <span class="drop-choisi" hidden aria-live="polite"><span class="drop-ligne"><b class="drop-nom"></b><span class="drop-taille"></span></span><span class="drop-changer">Changer de fichier</span></span>
                             </label>
                         </div>
 

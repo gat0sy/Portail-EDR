@@ -148,7 +148,28 @@
 
 .drop.choisi .drop-nom {
     color: var(--ok);
-    word-break: break-all;
+}
+
+/* Nom du fichier choisi, puis sa taille : un nom long est raccourci par des points de suspension. */
+.drop .drop-ligne {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+}
+
+.drop .drop-nom {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.drop .drop-taille {
+    flex: none;
+}
+
+.drop .drop-taille:before {
+    content: "\00a0\00b7\00a0";
 }
 
 .drop.choisi .drop-nom:before {
@@ -172,4 +193,23 @@
     .services:has(.service-espace) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+}
+
+/* Piece jointe (espace conservateur) : un nom de fichier long est raccourci, la taille reste visible.
+   Le nom complet est dans l'attribut title (survol). */
+.file .ligne-fichier {
+    display: flex;
+    min-width: 0;
+}
+
+.file .nom-fichier {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file .ligne-fichier > span + span {
+    flex: none;
+    white-space: pre;
 }

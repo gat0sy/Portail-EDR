@@ -137,7 +137,7 @@
                                 <label class="drop" data-fichier>
                                     <input type="file" name="cniRecto" accept=".jpg,.jpeg,.png" required>
                                     <span class="drop-vide"><b>Ajouter une photo</b><br>JPG ou PNG, 5 Mo maximum</span>
-                                    <span class="drop-choisi" hidden aria-live="polite"><b class="drop-nom"></b> <span class="drop-taille"></span><br><span class="drop-changer">Changer de fichier</span></span>
+                                    <span class="drop-choisi" hidden aria-live="polite"><span class="drop-ligne"><b class="drop-nom"></b><span class="drop-taille"></span></span><span class="drop-changer">Changer de fichier</span></span>
                                 </label>
                                 <p class="field-error" th:if="${#fields.hasErrors('cniRecto')}" th:errors="*{cniRecto}">Erreur</p>
                             </div>
@@ -146,7 +146,7 @@
                                 <label class="drop" data-fichier>
                                     <input type="file" name="cniVerso" accept=".jpg,.jpeg,.png" required>
                                     <span class="drop-vide"><b>Ajouter une photo</b><br>JPG ou PNG, 5 Mo maximum</span>
-                                    <span class="drop-choisi" hidden aria-live="polite"><b class="drop-nom"></b> <span class="drop-taille"></span><br><span class="drop-changer">Changer de fichier</span></span>
+                                    <span class="drop-choisi" hidden aria-live="polite"><span class="drop-ligne"><b class="drop-nom"></b><span class="drop-taille"></span></span><span class="drop-changer">Changer de fichier</span></span>
                                 </label>
                                 <p class="field-error" th:if="${#fields.hasErrors('cniVerso')}" th:errors="*{cniVerso}">Erreur</p>
                             </div>
@@ -156,7 +156,7 @@
                             <label class="drop" data-fichier>
                                 <input type="file" name="copieTitreFoncier" accept=".pdf,.jpg,.jpeg,.png">
                                 <span class="drop-vide"><b>Ajouter la copie</b><br>PDF, JPG ou PNG, 5 Mo maximum</span>
-                                <span class="drop-choisi" hidden aria-live="polite"><b class="drop-nom"></b> <span class="drop-taille"></span><br><span class="drop-changer">Changer de fichier</span></span>
+                                <span class="drop-choisi" hidden aria-live="polite"><span class="drop-ligne"><b class="drop-nom"></b><span class="drop-taille"></span></span><span class="drop-changer">Changer de fichier</span></span>
                             </label>
                             <p class="field-error" th:if="${#fields.hasErrors('copieTitreFoncier')}" th:errors="*{copieTitreFoncier}">Erreur</p>
                         </div>
