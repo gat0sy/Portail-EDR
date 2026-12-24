@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Erreur · Portail EDR</title>
+
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/application.css}">
+</head>
+
+<body>
+
+    <header th:replace="~{fragments :: entete}"></header>
+
+    <!--/*
+        Commentaire Thymeleaf, jamais envoye au navigateur. Page d'erreur unique, rendue par Spring Boot (BasicErrorController) pour tout code d'erreur.
+        Le texte est choisi selon le code (status) et reste generique : la page n'affiche jamais le message
+        de l'erreur, son type ni sa trace (server.error.include-* dans application.properties).
+    */-->
+    <main class="page medium">
+
+        <section class="card center" th:switch="${status}">
+
+            <th:block th:case="403">
+                <h1>Accès refusé</h1>
+                <p class="sub" style="margin-left:auto;margin-right:auto">Vous n'avez pas accès à cette page, ou le formulaire a expiré. Rechargez la page puis recommencez.</p>
+            </th:block>
+
+            <th:block th:case="404">
+                <h1>Page introuvable</h1>
+                <p class="sub" style="margin-left:auto;margin-right:auto">Cette page n'existe pas ou n'est pas accessible. Vérifiez l'adresse ou le code de suivi saisi.</p>
+            </th:block>
+
+            <th:block th:case="413">
+                <h1>Envoi trop volumineux</h1>
+                <p class="sub" style="margin-left:auto;margin-right:auto">Les fichiers envoyés dépassent la taille autorisée. Chaque pièce doit faire 5 Mo au plus. Revenez au formulaire et ajoutez des fichiers plus légers.</p>
+            </th:block>
+
+            <th:block th:case="500">
+                <h1>Une erreur est survenue</h1>
+                <p class="sub" style="margin-left:auto;margin-right:auto">Le portail n'a pas pu traiter votre demande. Réessayez dans quelques instants.</p>
+            </th:block>
+
+            <th:block th:case="*">
+                <h1>La demande n'a pas pu être traitée</h1>
+                <p class="sub" style="margin-left:auto;margin-right:auto">Revenez à la page précédente et recommencez.</p>
+            </th:block>
+
+            <div class="actions" style="justify-content:center">
+                <a class="btn p" th:href="@{/}">Retour à l'accueil</a>
+            </div>
+        </section>
+
+    </main>
+
+    <footer th:replace="~{fragments :: pied}"></footer>
+
+</body>
+
+</html>

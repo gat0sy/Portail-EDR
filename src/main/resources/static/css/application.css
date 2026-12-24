@@ -1,0 +1,215 @@
+/* =========================================================
+   Ajouts de l'application au style du prototype.
+   base.css est une copie a l'identique de prototype/base.css :
+   les seuls styles nouveaux sont ici.
+   ========================================================= */
+
+/* La deconnexion est un formulaire POST (protection CSRF) et non plus un lien :
+   le bouton reprend l'apparence du lien .account-menu a.out du prototype. */
+.account-menu form {
+    margin: 0;
+}
+
+.account-menu button.out {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 5px;
+    padding: 10px 12px;
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0 0 9px 9px;
+    color: var(--bad);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.account-menu button.out:hover {
+    background: var(--ps2);
+}
+
+/* Message d'erreur : meme forme que .notice, couleurs d'erreur. */
+.notice.erreur {
+    background: var(--badbg);
+    border-color: #F3D3D0;
+    border-left-color: var(--bad);
+}
+
+.notice.erreur .info-icon {
+    background: #F7DAD7;
+    color: var(--bad);
+}
+
+/* Supprimer, Desactiver, Reactiver : des formulaires POST (protection CSRF) dont le bouton
+   reprend l'apparence des liens .row-actions du prototype. */
+.table .row-actions form {
+    margin: 0;
+}
+
+.table .row-actions button {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--pd);
+    font-size: 13px;
+    text-decoration: underline;
+}
+
+.table .row-actions button.danger {
+    color: var(--bad);
+}
+
+/* Message d'erreur sous un champ de formulaire. */
+.field-error {
+    margin-top: 6px;
+    color: var(--bad);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Message de confirmation : meme forme que .notice, couleurs du badge b-pay (--ok, --okbg). */
+.notice.succes {
+    background: var(--okbg);
+    border-color: var(--okbg);
+    border-left-color: var(--ok);
+}
+
+.notice.succes .info-icon {
+    background: #FFFFFF;
+    color: var(--ok);
+}
+
+/* "Renvoyer le code" : un formulaire POST dont le bouton a l'apparence d'un lien. */
+.renvoi {
+    margin: 0;
+}
+
+.renvoi button {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--pd);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* Page "Demande soumise" : liste des pieces transmises. */
+.pieces-transmises {
+    margin-top: 22px;
+    text-align: left;
+}
+
+.pieces-transmises h2 {
+    margin-bottom: 8px;
+}
+
+.pieces-transmises ul {
+    margin: 0;
+    padding-left: 20px;
+    color: var(--mut);
+    font-size: 14px;
+}
+
+/* Page de suivi : phrase qui explique le statut, sous la frise. */
+.explication {
+    margin: 22px 0 0;
+    color: var(--mut);
+    font-size: 14px;
+}
+
+/* Espace conservateur : chaque decision est un formulaire POST ; le bouton garde la largeur du prototype. */
+.detail .stack form {
+    margin: 0;
+}
+
+/* Mode demonstration : code SMS simule dans l'encadre .notice.demo de base.css (fragments.html) */
+.notice.demo .code-demo {
+    font-size: 15px;
+    letter-spacing: .15em;
+}
+
+/* L'attribut hidden l'emporte sur les display des classes (zones de fichier, bureau d'affectation). */
+[hidden] {
+    display: none !important;
+}
+
+/* Zone de fichier : fichier choisi (js/formulaires.js). */
+.drop.choisi {
+    border-style: solid;
+    border-color: var(--ok);
+    background: var(--okbg);
+    color: var(--ink);
+}
+
+.drop.choisi .drop-nom {
+    color: var(--ok);
+}
+
+/* Nom du fichier choisi, puis sa taille : un nom long est raccourci par des points de suspension. */
+.drop .drop-ligne {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+}
+
+.drop .drop-nom {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.drop .drop-taille {
+    flex: none;
+}
+
+.drop .drop-taille:before {
+    content: "\00a0\00b7\00a0";
+}
+
+.drop.choisi .drop-nom:before {
+    content: "\2713\00a0";
+}
+
+.drop .drop-changer {
+    color: var(--pd);
+    font-weight: 650;
+    text-decoration: underline;
+}
+
+/* Le champ fichier est invisible : le cadre montre le focus clavier. */
+.drop:focus-within {
+    outline: 2px solid var(--p);
+    outline-offset: 2px;
+}
+
+/* Accueil d'un conservateur ou d'un administrateur : deux cartes (son espace, l'annuaire) au lieu de trois. */
+@media (min-width: 851px) {
+    .services:has(.service-espace) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Piece jointe (espace conservateur) : un nom de fichier long est raccourci, la taille reste visible.
+   Le nom complet est dans l'attribut title (survol). */
+.file .ligne-fichier {
+    display: flex;
+    min-width: 0;
+}
+
+.file .nom-fichier {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file .ligne-fichier > span + span {
+    flex: none;
+    white-space: pre;
+}
